@@ -20,7 +20,7 @@
         <kotlin.version>1.9.10</kotlin.version>
         <kotlin.jvmTargetVersion>17</kotlin.jvmTargetVersion>
         <gson.version>2.9.0</gson.version>
-        <jetty.version>9.4.56.v20240826</jetty.version>
+        <jetty.version>12.0.42</jetty.version>
         <woodstox.version>6.4.0</woodstox.version>
         <hadoop.version>3.4.0</hadoop.version>
         <snappyjava.version>1.1.10.9</snappyjava.version>
@@ -159,6 +159,22 @@
                         <groupId>dnsjava</groupId>
                         <artifactId>dnsjava</artifactId>
                     </exclusion>
+                    <exclusion><!-- CVE-2026-6790, CVE-2024-13009 -->
+                        <groupId>org.eclipse.jetty</groupId>
+                        <artifactId>jetty-server</artifactId>
+                    </exclusion>
+                    <exclusion>
+                        <groupId>org.eclipse.jetty</groupId>
+                        <artifactId>jetty-util</artifactId>
+                    </exclusion>
+                    <exclusion>
+                        <groupId>org.eclipse.jetty</groupId>
+                        <artifactId>jetty-servlet</artifactId>
+                    </exclusion>
+                    <exclusion>
+                        <groupId>org.eclipse.jetty</groupId>
+                        <artifactId>jetty-webapp</artifactId>
+                    </exclusion>
                 </exclusions>
             </dependency>
             <dependency><!-- hadoop-common 3.3.3 CVE-2024-25638 -->
@@ -197,79 +213,48 @@
                 <version>1.2</version>
             </dependency>
             <dependency>
-                <groupId>com.github.tomakehurst</groupId>
-                <artifactId>wiremock</artifactId>
-                <version>2.27.2</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.htmlunit</groupId>
-                <artifactId>htmlunit</artifactId>
-                <version>3.9.0</version>
-                <exclusions>
-                    <!--xml-apis has conflict with azure-storage,-->
-                    <exclusion>
-                        <groupId>xml-apis</groupId>
-                        <artifactId>xml-apis</artifactId>
-                    </exclusion>
-                    <exclusion> <!--CVE-2021-28165-->
-                        <groupId>org.eclipse.jetty</groupId>
-                        <artifactId>jetty-io</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-            <dependency> <!--CVE-2021-28165-->
-                <!--com.github.tomakehurst:wiremock-->
                 <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-io</artifactId>
+                <artifactId>jetty-bom</artifactId>
                 <version>${jetty.version}</version>
-                <scope>test</scope>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
             <dependency>
-                <!--com.github.tomakehurst:wiremock-->
+                <groupId>org.eclipse.jetty.ee10</groupId>
+                <artifactId>jetty-ee10-bom</artifactId>
+                <version>${jetty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency><!-- CVE-2026-6790, CVE-2024-13009 -->
                 <groupId>org.eclipse.jetty</groupId>
                 <artifactId>jetty-server</artifactId>
                 <version>${jetty.version}</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
-                <!--com.github.tomakehurst:wiremock-->
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-servlet</artifactId>
-                <version>${jetty.version}</version>
+                <groupId>org.wiremock</groupId>
+                <artifactId>wiremock-jetty12</artifactId>
+                <version>3.13.2</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
-                <!--com.github.tomakehurst:wiremock-->
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-servlets</artifactId>
-                <version>${jetty.version}</version>
+                <groupId>jakarta.servlet</groupId>
+                <artifactId>jakarta.servlet-api</artifactId>
+                <version>6.0.0</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
-                <!--com.github.tomakehurst:wiremock-->
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-webapp</artifactId>
-                <version>${jetty.version}</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <!--com.github.tomakehurst:wiremock-->
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-proxy</artifactId>
-                <version>${jetty.version}</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-util</artifactId>
-                <version>${jetty.version}</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.jetty.websocket</groupId>
-                <artifactId>websocket-client</artifactId>
-                <version>${jetty.version}</version>
+                <groupId>org.htmlunit</groupId>
+                <artifactId>htmlunit</artifactId>
+                <version>5.9.0</version>
+                <exclusions>
+                    <!--xml-apis has conflict with azure-storage,-->
+                    <exclusion>
+                        <groupId>xml-apis</groupId>
+                        <artifactId>xml-apis</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
             <!-- https://mvnrepository.com/artifact/io.cucumber/cucumber-junit -->
             <dependency>
