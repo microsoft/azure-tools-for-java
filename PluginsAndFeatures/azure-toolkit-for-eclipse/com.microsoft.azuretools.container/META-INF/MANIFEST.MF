@@ -24,7 +24,9 @@ Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
 Bundle-ClassPath: .,
  swing2swt.jar,
- target/lib/bcpkix-jdk15on-1.52.jar,
+ target/lib/bcpkix-jdk18on-1.87.jar,
+ target/lib/bcprov-jdk18on-1.87.jar,
+ target/lib/bcutil-jdk18on-1.87.jar,
  target/lib/commons-compress-1.21.jar,
  target/lib/docker-client-8.16.0-shaded.jar
 Import-Package: com.microsoft.azuretools.core.actions,
