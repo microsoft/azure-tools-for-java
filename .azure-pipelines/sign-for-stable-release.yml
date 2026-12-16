@@ -71,7 +71,8 @@ extends:
   template: v1/1ES.Official.PipelineTemplate.yml@1esPipelines
   parameters:
     pool:
-      name: VSEngSS-MicroBuild2022-1ES
+      name: VSEng-MicroBuildVSStable
+      os: windows
     stages:
       - stage: Build_Plugin
         displayName: "Build Plugin"
@@ -94,9 +95,12 @@ extends:
                 inputs:
                   targetType: inline
                   script: |
-                    Write-Host "Downloading Java 25.0.2..."
-                    $source = "https://download.oracle.com/java/25/archive/jdk-25.0.2_windows-x64_bin.zip"
-                    $destination = "$(build.sourcesdirectory)\jdk25_x64_windows.zip"
+                    $ErrorActionPreference = "Stop"
+                    Write-Host "Downloading Microsoft Build of OpenJDK 25..."
+                    $jdkDownloadDir = Join-Path "$(Agent.TempDirectory)" "downloadjdk"
+                    New-Item -ItemType Directory -Force -Path $jdkDownloadDir | Out-Null
+                    $source = "https://aka.ms/download-jdk/microsoft-jdk-25-windows-x64.zip"
+                    $destination = Join-Path $jdkDownloadDir "microsoft-jdk-25-windows-x64.zip"
                     Invoke-WebRequest -Uri $source -OutFile $destination
               - task: JavaToolInstaller@0
                 displayName: 'Use Java 25'
@@ -104,7 +108,7 @@ extends:
                   versionSpec: 25
                   jdkArchitectureOption: x64
                   jdkSourceOption: LocalDirectory
-                  jdkFile: '$(build.sourcesdirectory)\jdk25_x64_windows.zip'
+                  jdkFile: '$(Agent.TempDirectory)\downloadjdk\microsoft-jdk-25-windows-x64.zip'
                   jdkDestinationDirectory: '$(agent.toolsDirectory)/jdk25'
               - task: UseNode@1
                 inputs:
@@ -242,14 +246,6 @@ extends:
                   SourceFolder: $(system.defaultworkingdirectory)/artifacts
                   Contents: "*.zip"
                   TargetFolder: $(build.artifactstagingdirectory)/plugin
-              - task: AzureArtifacts.manifest-generator-task.manifest-generator-task.ManifestGeneratorTask@0
-                displayName: "Manifest Generator "
-                inputs:
-                  BuildDropPath: $(build.artifactstagingdirectory)/plugin
-                env:
-                  CFS_MAVEN_URL: $(CFS_MAVEN_URL)
-                  SYSTEM_ACCESSTOKEN: $(System.AccessToken)
-                  MAVEN_ARGS: '-s "$(Build.SourcesDirectory)\.azure-pipelines\cfs-settings.xml" "-Dmaven.repo.local=$(Agent.TempDirectory)\azure-tools-maven-repository"'
       - stage: Release_Plugin
         condition: ${{ variables.DoProceedToRelease }}
         displayName: Release Plugin to Marketplace
