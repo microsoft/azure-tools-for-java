@@ -23,7 +23,7 @@ extends:
   template: azure-pipelines/MicroBuild.1ES.Official.yml@MicroBuildTemplate
   parameters:
     pool:
-      name: VSEngSS-MicroBuild2022-1ES
+      name: VSEng-MicroBuildVSStable
       os: windows # allowed values: windows, linux, or macOS. The default value is windows.
     featureFlags:
       disableNetworkIsolation: true
@@ -56,10 +56,13 @@ extends:
                 inputs:
                   targetType: inline
                   script: |
-                    # Download Adoptium/Temurin JDK 21
-                    Write-Host "Downloading Java 21"
-                    $source = "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.8%2B9/OpenJDK21U-jdk_x64_windows_hotspot_21.0.8_9.zip"
-                    $destination = "$(build.sourcesdirectory)\jdk21_x64_windows.zip"
+                    $ErrorActionPreference = 'Stop'
+                    $ProgressPreference = 'SilentlyContinue'
+                    Write-Host "Downloading Microsoft Build of OpenJDK 21..."
+                    $jdkDownloadDir = Join-Path "$(Agent.TempDirectory)" "downloadjdk"
+                    New-Item -ItemType Directory -Force -Path $jdkDownloadDir | Out-Null
+                    $source = "https://aka.ms/download-jdk/microsoft-jdk-21-windows-x64.zip"
+                    $destination = Join-Path $jdkDownloadDir "jdk21_x64_windows.zip"
                     Invoke-WebRequest -Uri $source -OutFile $destination
               - task: JavaToolInstaller@0
                 displayName: 'Use Java 21'
@@ -67,7 +70,7 @@ extends:
                   versionSpec: 21
                   jdkArchitectureOption: x64
                   jdkSourceOption: LocalDirectory
-                  jdkFile: '$(build.sourcesdirectory)\jdk21_x64_windows.zip'
+                  jdkFile: '$(Agent.TempDirectory)\downloadjdk\jdk21_x64_windows.zip'
                   jdkDestinationDirectory: '$(agent.toolsDirectory)/jdk21'
               - task: PowerShell@2
                 displayName: Build Utils
@@ -234,7 +237,3 @@ extends:
                     } else {
                       Write-Host "Folder $path does not exist, nothing to clean."
                     }
-              - task: AzureArtifacts.manifest-generator-task.manifest-generator-task.ManifestGeneratorTask@0
-                displayName: "Manifest Generator "
-                inputs:
-                  BuildDropPath: $(build.artifactstagingdirectory)/drop
